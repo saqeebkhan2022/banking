@@ -1,0 +1,61 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: statement-orchestrator-service
+
+  eureka:
+    client:
+      service-url:
+        defaultZone: http://localhost:8761/eureka/
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          secret: "CHANGE_THIS_TO_64_CHAR_RANDOM_SECRET_FOR_DEV_123456789012345678901234"
+          expiration-ms: 900000 # 15 minutes
+
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: 5000
+            readTimeout: 30000
+
+# Feign client URLs
+data-aggregation-service:
+  url: http://localhost:8083
+pdf-generation-service:
+  url: http://localhost:8084
+cmod-integration-service:
+  url: http://localhost:8085
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      statementService:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, resilience4j
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    com.banking.statement_orchestrator_service: DEBUG

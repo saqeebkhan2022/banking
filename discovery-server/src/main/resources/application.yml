@@ -1,0 +1,33 @@
+server:
+  port: 8761
+
+spring:
+  application:
+    name: discovery-server
+
+eureka:
+  instance:
+    # In production, use the hostname of the server
+    hostname: localhost
+  client:
+    # Discovery server does not need to register with itself
+    register-with-eureka: false
+    # Discovery server does not need to fetch the registry from itself
+    fetch-registry: false
+    service-url:
+      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+
+  server:
+    # Wait time for instances to register before allowing traffic
+    wait-time-in-ms-when-sync-empty: 0
+    # Enable self-preservation to prevent accidental heart-beat loss
+    # from de-registering healthy services during network glitches
+    enable-self-preservation: true
+    # How often to check for expired heartbeats (eviction task)
+    eviction-interval-timer-in-ms: 60000
+
+# Logging configuration for production monitoring
+logging:
+  level:
+    com.netflix.eureka: INFO
+    com.netflix.discovery: INFO

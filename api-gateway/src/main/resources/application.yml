@@ -1,0 +1,55 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: API-GATEWAY
+
+  cloud:
+    gateway:
+      routes:
+        - id: statement-auth-service
+          uri: lb://statement-auth-service
+          predicates:
+            - Path=/api/v1/auth/**
+
+        - id: statement-orchestrator-service
+          uri: lb://statement-orchestrator-service
+          predicates:
+            - Path=/api/v1/statements/**
+
+        - id: statement-data-aggregation-service
+          uri: lb://statement-data-aggregation-service
+          predicates:
+            - Path=/api/v1/transactions/**
+
+        - id: statement-pdf-generation-service
+          uri: lb://statement-pdf-generation-service
+          predicates:
+            - Path=/api/v1/pdf/**]
+
+
+        - id: statement-cmod-integration-service
+          uri: lb://statement-cmod-integration-service
+          predicates:
+            - Path=/api/v1/cmod/**]
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          secret: "CHANGE_THIS_TO_64_CHAR_RANDOM_SECRET_FOR_DEV_123456789012345678901234"
+          expiration-ms: 900000 # 15 minutes
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG

@@ -1,0 +1,53 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: statement-data-aggregation-service
+
+  eureka:
+    client:
+      service-url:
+        defaultZone: http://localhost:8761/eureka/
+    instance:
+      prefer-ip-address: true
+  # Database Connection
+  datasource:
+    url: jdbc:postgresql://localhost:5432/banking_db
+    username: postgres
+    password: test123
+    driver-class-name: org.postgresql.Driver
+
+  # JPA / Hibernate Settings
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate # Crucial: Flyway manages the schema
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Flyway Migration Settings
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  # OAuth2 / JWT Validation
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          secret: "CHANGE_THIS_TO_64_CHAR_RANDOM_SECRET_FOR_DEV_123456789012345678901234"
+          expiration-ms: 900000 # 15 minutes
+
+# Actuator for Production Monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus
+  endpoint:
+    health:
+      show-details: always

@@ -1,0 +1,9 @@
+server:
+  port: 8085
+spring:
+  application:
+    name: statement-cmod-integration-service
+
+# Folder to store PDFs
+cmod:
+  storage-path: src/main/resources/cmod-storage
